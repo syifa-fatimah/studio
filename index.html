@@ -3,7 +3,7 @@
 <head>
 <base target="_top">
 <meta charset="utf-8">
-<meta name="syifa-tampilan" content="2026.12.29-4">
+<meta name="syifa-tampilan" content="2026.12.29-6">
 <meta name="syifa-app" content="2026.10.20-20">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Syifa Studio</title>
@@ -171,6 +171,26 @@
   .dpill[aria-pressed="true"] { background: var(--fill); border-color: var(--fill); color: #fff; }
   .dpill[aria-pressed="true"] .wk { color: rgba(255, 255, 255, .85); }
   .dpill[aria-pressed="true"] .dt { background: #fff; }
+
+  /* ---------- Kalender sebulan ---------- */
+  .kal { background: var(--surface); border: 1px solid var(--line); border-radius: 26px; padding: 14px 10px 12px; }
+  .kal-kepala { display: flex; align-items: center; gap: 6px; padding: 0 6px 8px; }
+  .kal-kepala b { font-size: 18px; margin-right: auto; }
+  .kal-kepala .kal-nav { width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); color: inherit; display: grid; place-items: center; cursor: pointer; padding: 0; }
+  .kal-kepala .kal-nav svg { width: 18px; height: 18px; }
+  .kal-kepala .kal-kini { height: 36px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: inherit; font: inherit; font-size: 13px; cursor: pointer; }
+  .kal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px 2px; justify-items: center; }
+  .kal-hari { font-size: 12px; color: var(--muted); padding: 4px 0; }
+  .kal-tgl { width: 100%; max-width: 48px; height: 48px; border: 0; border-radius: 16px; background: none; color: inherit; font: inherit; font-size: 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; cursor: pointer; padding: 0; }
+  .kal-tgl.ada { background: rgba(190, 43, 102, .09); font-weight: 600; }
+  .kal-tgl.kini { box-shadow: inset 0 0 0 2px var(--fill); }
+  .kal-tgl[aria-pressed="true"] { background: var(--fill); color: #fff; }
+  .kal-ttk { display: flex; gap: 3px; height: 6px; }
+  .kal i { width: 6px; height: 6px; border-radius: 50%; display: inline-block; }
+  .kal i.c { background: #D98E04; } .kal i.a { background: var(--fill); } .kal i.p { background: #2E9C74; }
+  .kal-tgl[aria-pressed="true"] i { background: #fff; }
+  .kal-ket { display: flex; gap: 14px; justify-content: center; font-size: 12px; color: var(--muted); padding-top: 8px; }
+  .kal-ket span { display: flex; align-items: center; gap: 5px; }
 
   /* ---------- Ubin ---------- */
   .tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
@@ -1995,6 +2015,12 @@ function lepasRvb() { if (GL) tutupGl(true); RVB.riw = false; tutup(true); if (P
 // buka dari kartu Tim Syifa (IIFE sudah membuka halaman #rvHal + riwayat {rv:1, lv:0})
 window.RVB_buka = async function () {
   const s = SY_RVB(); TAB = 'review'; RVS = null; pasangLembarRvb(); $('rvIsi').innerHTML = kerangkaRvb();
+  const c0 = bacaLokal('rvSaya1');
+  if (c0 && c0.d && c0.d.nama) {   // daftar tersimpan tampil dulu, tidak menunggu izin
+    D = Object.assign({}, D0_RVB, { nama: c0.d.nama, bolehReview: !!c0.d.bolehReview }, { pimpinan: false, review: {} });
+    const k0 = RV ? null : bacaRv_(); if (k0) { RV = k0.d; RV._dariCache = k0.t; }
+    if (RV && RV.v2pakai) render();
+  }
   const iz = await s.segarIzin().catch(() => null);
   if (TAB !== 'review') return;
   if (!iz) { lepasRvb(); s.pakaiLama(null); return; }   // tanpa izin Syifa: alur K1 (masuk dengan kode WA)
@@ -2728,6 +2754,66 @@ simpanRv_ = function () { if (RV) RV._nama = D.nama; simpanRvAsliRvb(); };
       wrap.appendChild(b);
     });
     return wrap;
+  }
+
+  // ---------- Kalender sebulan di beranda ----------
+  function catatanTanggal(ds) { return (st.notes || []).filter(function (n) { return n.tgl === ds; }); }
+  function isiTanggal(d, ds) {
+    var w = d.week.filter(function (x) { return x.date === ds; })[0];
+    if (w) return w;
+    var cp = (st.calP || {})[ds.slice(0, 7)];
+    return { date: ds, posts: ((cp && cp.items) || []).filter(function (p) { return p.date === ds; }), agenda: (st.agenda || []).filter(function (a) { return a.date === ds; }) };
+  }
+  function muatKalender(ym) {
+    var ulang = function () { if (st.view === 'dasbor' && st.dash) renderDash(); };
+    st.calP = st.calP || {}; st.calMuat = st.calMuat || {};
+    var ambil = function (kunci, fn) {
+      if (st.calMuat[kunci] && Date.now() - st.calMuat[kunci] < 60000) return;
+      st.calMuat[kunci] = Date.now(); fn();
+    };
+    if (!st.notes) ambil('catatan', function () { call('listNotes').then(function (n) { st.notes = n; mark('notes', n); ulang(); }, function () {}); });
+    if (!st.agenda) ambil('agenda', function () { call('listAgenda').then(function (a) { st.agenda = a; mark('agenda', a); ulang(); }, function () {}); });
+    ambil('pos:' + ym, function () { call('getPosts', ym).then(function (r) { st.calP[ym] = { items: r.items || [] }; ulang(); }, function () {}); });
+  }
+  function kalenderBulan(d, kerja) {
+    var today = d.today;
+    if (!st.dDay) st.dDay = today;
+    var ym = st.dDay.slice(0, 7), y = +ym.slice(0, 4), m = +ym.slice(5, 7);
+    muatKalender(ym);
+    var box = el('div', 'kal');
+    var kepala = el('div', 'kal-kepala', '<b>' + BULAN[m - 1] + ' ' + y + '</b>' +
+      (st.dDay !== today ? '<button type="button" class="kal-kini">Hari ini</button>' : '') +
+      '<button type="button" class="kal-nav" data-g="-1" aria-label="Bulan sebelumnya">' + I.left + '</button>' +
+      '<button type="button" class="kal-nav" data-g="1" aria-label="Bulan berikutnya">' + I.right + '</button>');
+    kepala.querySelectorAll('[data-g]').forEach(function (b) {
+      b.onclick = function () {
+        var t = new Date(y, m - 1 + Number(b.dataset.g), 1), baru = iso(t);
+        st.dDay = baru.slice(0, 7) === today.slice(0, 7) ? today : baru; st.rcPenuh = false; renderDash();
+      };
+    });
+    var kini = kepala.querySelector('.kal-kini');
+    if (kini) kini.onclick = function () { st.dDay = today; st.rcPenuh = false; renderDash(); };
+    box.appendChild(kepala);
+    var grid = el('div', 'kal-grid');
+    ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'].forEach(function (h) { grid.appendChild(el('span', 'kal-hari', h)); });
+    var awal = (new Date(y, m - 1, 1).getDay() + 6) % 7, jml = new Date(y, m, 0).getDate();
+    for (var k = 0; k < awal; k++) grid.appendChild(el('span', ''));
+    for (var n = 1; n <= jml; n++) (function (ds, n) {
+      var w = isiTanggal(d, ds), tanda = [];
+      if (catatanTanggal(ds).length) tanda.push(['c', 'catatan']);
+      if (w.agenda.length) tanda.push(['a', 'agenda']);
+      if (kerja && w.posts.length) tanda.push(['p', 'posting']);
+      var b = el('button', 'kal-tgl' + (ds === today ? ' kini' : '') + (tanda.length ? ' ada' : ''),
+        '<span>' + n + '</span><span class="kal-ttk">' + tanda.map(function (t) { return '<i class="' + t[0] + '"></i>'; }).join('') + '</span>');
+      b.type = 'button';
+      b.setAttribute('aria-pressed', String(ds === st.dDay));
+      b.setAttribute('aria-label', n + ' ' + BULAN[m - 1] + (tanda.length ? ', ada ' + tanda.map(function (t) { return t[1]; }).join(', ') : ''));
+      b.onclick = function () { st.dDay = ds; st.rcPenuh = false; renderDash(); };
+      grid.appendChild(b);
+    })(ym + '-' + (n < 10 ? '0' : '') + n, n);
+    box.appendChild(grid);
+    box.appendChild(el('div', 'kal-ket', '<span><i class="c"></i>Catatan</span><span><i class="a"></i>Agenda</span>' + (kerja ? '<span><i class="p"></i>Posting</span>' : '')));
+    return box;
   }
 
   function monthNav(labelHtml, onShift, disableNext) {
@@ -3639,7 +3725,23 @@ function salinTautan_(u, selesai) {
     if (segar) { st.timAt = Date.now(); st.timLama = false; st.timGagal = ''; simpanTim(t); ukurTandai('tim'); }
     if (t && t.kirim && Number(t.kirim.exp) > Date.now()) SY_AUTH = t.kirim;
     if (t && t.nama) SY_NAMA = t.nama;
+    if (t && t.kirim) siapkanReview();
     segarkanTim();
+  }
+  var RV_SIAP = false;
+  function siapkanReview() {
+    if (RV_SIAP || !SY_AUTH || Number(SY_AUTH.exp) <= Date.now()) return;
+    RV_SIAP = true;
+    setTimeout(function () {
+      tbPakai('reviewSaya', {}).then(function (j) {
+        if (!j || !j.ok || !j.data || !j.data.nama) return;
+        var nama = j.data.nama;
+        try { localStorage.setItem('ss_rvSaya1', JSON.stringify({ nama: SY_AUTH && SY_AUTH.nama, d: j.data })); } catch (e) {}
+        return tbPakai('reviewV2', {}).then(function (r) {
+          if (r && r.ok && r.data) try { localStorage.setItem('ss_tkbRev2_' + nama, JSON.stringify({ t: Date.now(), d: r.data })); } catch (e) {}
+        });
+      }).catch(function () {});
+    }, 1500);
   }
   function segarkanTim() { if (st.view === 'dasbor') isiSlotTim(); else if (st.view === 'tim') tampilTabTim(); }
   function jamTim() { var d = new Date(st.timAt); return st.timAt ? ('0' + d.getHours()).slice(-2) + '.' + ('0' + d.getMinutes()).slice(-2) : ''; }
@@ -3955,10 +4057,6 @@ function salinTautan_(u, selesai) {
     left.appendChild(hero); applyLogo(hero);
     if (isOwner()) { var slot = el('div', 'tim-slot', ''); slot.id = 'dsTim'; left.appendChild(slot); isiSlotTim(); }
 
-    left.appendChild(weekStrip(d.week.map(function (w) { return w.date; }), st.dDay, function (ds) {
-      var w = d.week.filter(function (x) { return x.date === ds; })[0];
-      return !!(w && (w.agenda.length || w.posts.length));
-    }, function (ds) { st.dDay = ds; renderDash(); }));
 
     var own = isOwner(), mode = 'kerja';
     try { mode = localStorage.getItem('ss_mode') === 'pribadi' ? 'pribadi' : 'kerja'; } catch (e) {}
@@ -3974,11 +4072,12 @@ function salinTautan_(u, selesai) {
       if (kerja) { var sk = el('div', '', ''); left.insertBefore(sk, sw.nextSibling); siaraKartu(sk, true); }
       var tim = $('dsTim'); if (tim) tim.hidden = !kerja;
     }
-    var w = d.week.filter(function (x) { return x.date === st.dDay; })[0] || w0;
+    left.appendChild(kalenderBulan(d, kerja));
+    var w = isiTanggal(d, st.dDay);
     var lbl = dayLabel(st.dDay);
     left.appendChild(el('div', 'sec', '<h3>' + esc(st.dDay === today ? 'Rencana hari ini' : 'Rencana ' + (lbl === 'Besok' ? 'besok' : lbl)) + '</h3>'));
     var dayRows = [];
-    w.posts.forEach(function (p) {
+    if (kerja) w.posts.forEach(function (p) {
       dayRows.push({ start: p.time || '', title: p.ide || 'Belum ada ide', sub: [plain(p.format), plain(p.platform)].filter(Boolean).join(' · '),
         chip: plain(p.status), done: p.status === S.DONE, onOpen: function () { openPost(p, null, loadDash); } });
     });
@@ -3989,6 +4088,10 @@ function salinTautan_(u, selesai) {
     if (st.dDay === today) (d.focus || []).filter(function (x) { return x.type === 'Jadwal'; }).forEach(function (x) {
       dayRows.push({ start: x.start, end: x.end, title: x.text, sub: x.start + (x.end ? ' – ' + x.end : ''), chip: x.cat || 'Jadwal', done: x.done,
         onOpen: function () { go('harian'); } });
+    });
+    catatanTanggal(st.dDay).forEach(function (n) {
+      var baris = String(n.text || '').replace(/#atin|#tim/ig, '').trim().split('\n');
+      dayRows.push({ start: '', title: baris[0] || 'Catatan', sub: baris.slice(1).join(' ').trim() || 'Catatan', chip: 'Catatan', onOpen: function () { go('catatan'); } });
     });
     dayRows.sort(function (a, b) { return (a.start || '99').localeCompare(b.start || '99'); });
     if (dayRows.length) {
@@ -4008,7 +4111,7 @@ function salinTautan_(u, selesai) {
         lb.onclick = function () { st.rcPenuh = !st.rcPenuh; renderDash(); }; left.appendChild(lb);
       }
     }
-    else left.appendChild(el('p', 'empty', 'Belum ada rencana di hari ini.'));
+    else left.appendChild(el('p', 'empty', st.dDay === today ? 'Belum ada rencana di hari ini.' : 'Belum ada rencana di tanggal ini.'));
     if (pribadi && st.dDay === today) {
       var m = d.moneyToday;
       var mc = !m ? el('button', 'ev2', '<div class="rw"><b>💸 Keuangan hari ini · …</b><span class="chip">Keuangan</span></div><span class="sub">Memperbarui…</span>') : el('button', 'ev2', '<div class="rw"><b>💸 Keuangan hari ini · ' + rpSigned(m.in - m.out) + '</b><span class="chip">Keuangan</span></div><span class="sub">Masuk ' + rp(m.in) + ' · Keluar ' + rp(m.out) + (m.count ? ' · ' + m.count + ' transaksi' : '') + '</span>');
@@ -6038,7 +6141,14 @@ function salinTautan_(u, selesai) {
   })();
 
   // K2 · jembatan untuk modul Review salinan ThinKerBelle (script global RVB). Izin tetap di memori IIFE (tidak disimpan).
-  window.__syRv = { tbPakai: tbPakai, rvTulis: rvTulis, toast: toast, netral: netralV2,
+  function denganIzin(fn) {
+    return function () {
+      var a = arguments;
+      if (SY_AUTH && Number(SY_AUTH.exp) > Date.now()) return fn.apply(null, a);
+      return window.__syRv.segarIzin().catch(function () {}).then(function () { return fn.apply(null, a); });
+    };
+  }
+  window.__syRv = { tbPakai: denganIzin(tbPakai), rvTulis: denganIzin(rvTulis), toast: toast, netral: netralV2,
     izin: function () { return SY_AUTH && Number(SY_AUTH.exp) > Date.now() ? SY_AUTH : null; },
     segarIzin: async function () { if (!SY_AUTH || Number(SY_AUTH.exp) <= Date.now()) { SY_AUTH = null; await rvIzin(); } return SY_AUTH && Number(SY_AUTH.exp) > Date.now() ? SY_AUTH : null; },
     pakaiLama: function (d) { RV.tkb = false; if (d) { RV.data = d; RV.dariHP = 0; rvSimpan(d); } else if (!RV.data) RV.data = rvAmbil(); rvRender(); if (!d) rvMuat(); },
