@@ -3,7 +3,7 @@
 <head>
 <base target="_top">
 <meta charset="utf-8">
-<meta name="syifa-tampilan" content="2026.11.22-2">
+<meta name="syifa-tampilan" content="2026.12.29-1">
 <meta name="syifa-app" content="2026.10.20-20">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Syifa Studio</title>
@@ -1262,6 +1262,21 @@ body.rvglon #load{z-index:70}
 #rvIsi.rvb .prk .pim,#rvbSheet .prk .pim,.rvgl .prk .pim{width:100%}
 #rvIsi.rvb .prk b,#rvbSheet .prk b,.rvgl .prk b{overflow-wrap:anywhere}
 @media (min-width:900px){#rvIsi.rvb .prg,#rvbSheet .prg,.rvgl .prg{grid-template-columns:repeat(4,minmax(0,1fr))}}
+#rvIsi.rvb .prg,#rvbSheet .prg,.rvgl .prg{gap:12px;align-items:stretch}
+#rvIsi.rvb .prk .pim,#rvbSheet .prk .pim,.rvgl .prk .pim{aspect-ratio:4/5;height:auto;width:100%;position:relative}
+#rvIsi.rvb .prk .pim>img,#rvbSheet .prk .pim>img,.rvgl .prk .pim>img{width:100%;height:100%;object-fit:cover;object-position:top}
+#rvIsi.rvb .prk .rvsv,#rvbSheet .prk .rvsv,.rvgl .prk .rvsv{position:absolute;inset:0;object-position:center}
+#rvIsi.rvb .prk .rvplay,#rvbSheet .prk .rvplay,.rvgl .prk .rvplay{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:rgba(36,23,28,.55);color:#fff;font-size:16px;pointer-events:none}
+#rvIsi.rvb .prk .rvik .sbtn,#rvbSheet .prk .rvik .sbtn,.rvgl .prk .rvik .sbtn{display:none}
+#rvIsi.rvb .prk .rvik,#rvbSheet .prk .rvik,.rvgl .prk .rvik{font-size:13px;background:#EEE6FF;color:#6A52B0}
+#rvIsi.rvb .prk:nth-child(3n+1) .rvik,#rvbSheet .prk:nth-child(3n+1) .rvik,.rvgl .prk:nth-child(3n+1) .rvik{background:#FFE0EC;color:#B8416C}
+#rvIsi.rvb .prk:nth-child(3n+2) .rvik,#rvbSheet .prk:nth-child(3n+2) .rvik,.rvgl .prk:nth-child(3n+2) .rvik{background:#FFF0C9;color:#8A620E}
+#rvIsi.rvb .prk .pt,#rvbSheet .prk .pt,.rvgl .prk .pt{flex:1;display:flex;flex-direction:column;gap:4px}
+#rvIsi.rvb .prg.tegak .pim,#rvbSheet .prg.tegak .pim,.rvgl .prg.tegak .pim{aspect-ratio:9/16}
+#rvIsi.rvb .rvtgk,#rvbSheet .rvtgk,.rvgl .rvtgk{width:min(100%,calc(58vh * 9 / 16));aspect-ratio:9/16;margin:10px auto;border-radius:16px;overflow:hidden;background:#000}
+#rvIsi.rvb .rvtgk iframe,#rvbSheet .rvtgk iframe,.rvgl .rvtgk iframe{width:100%;height:100%;border:0;display:block}
+#rvIsi.rvb .rvpindah,#rvbSheet .rvpindah,.rvgl .rvpindah{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+#rvIsi.rvb .rvpindah button:disabled,#rvbSheet .rvpindah button:disabled,.rvgl .rvpindah button:disabled{opacity:.35}
 @media (max-width:520px){#rvIsi.rvb .card,#rvbSheet .card,.rvgl .card{padding:14px}}
 #rvIsi.rvb .empty,#rvbSheet .empty,.rvgl .empty{text-align:center;color:var(--mut);padding:18px 6px}
 #rvIsi.rvb .empty img,#rvbSheet .empty img,.rvgl .empty img{width:96px;display:block;margin:0 auto 6px}
@@ -1334,7 +1349,7 @@ function pasangLembarRvb() { if ($('rvbSheet')) return; const d = document.creat
   d.onclick = () => tutup(); document.body.appendChild(d); document.body.appendChild(s); }
 function buka(h) { pasangLembarRvb(); const s = $('sheet'); s.innerHTML = '<div class="grab"></div>' + h; s.classList.add('show'); $('dim').classList.add('show'); s.scrollTop = 0;
   if (!RVB.riw) { try { history.pushState({ rv: 1, lv: RVS ? 2 : 1, rvs: RVS, lembar: 1 }, ''); RVB.riw = true; } catch (e) {} } }
-function tutup(dariKembali) { const s = $('sheet'), d = $('dim'); if (s) s.classList.remove('show'); if (d) d.classList.remove('show');
+function tutup(dariKembali) { const s = $('sheet'), d = $('dim'); if (s) s.querySelectorAll('.rvtgk iframe').forEach(f => f.remove()); if (s) s.classList.remove('show'); if (d) d.classList.remove('show');
   if (RVB.riw) { RVB.riw = false; if (!dariKembali) { try { history.back(); } catch (e) {} } } }
 const kosong = (st, t) => `<div class="card empty">${t}</div>`;   // tanpa stiker maskot TKB
 function judul(t, s) { const j = $('rvJudul'), b = $('rvSub'); if (j) { j.innerHTML = t; rapikanIkon(j); } if (b) b.innerHTML = s || ''; return ''; }   // tombol "+" Ajukan tidak dibawa (K2-2)
@@ -1447,13 +1462,27 @@ const imgRv = (id, w) => `<img loading="lazy" alt="" referrerpolicy="no-referrer
 function ikonFolderRv(g) {
   const gagal = g.statusBaca === 'gagal', kosongF = g.statusBaca === 'kosong';
   if (!gagal && !kosongF) return `<div class="rvik${g.statusBaca === 'nanti' ? '' : ' rvtunggu'}" data-sampul="${esc(g.folderId)}">${ic('folder', 34)}<small>${g.statusBaca === 'nanti' ? 'Sampul menyusul' : 'Memuat sampul…'}</small></div>`;
-  return `<div class="rvik">${ic(gagal ? 'alert' : 'folder', 34)}<small>${gagal ? 'Folder belum bisa dibaca' : 'Tidak ada foto sampai 3 tingkat folder'}</small>${g.link ? `<a class="sbtn" href="${esc(g.link)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">Buka asli di Drive</a>` : ''}</div>`;
+  return `<div class="rvik">${ic(gagal ? 'alert' : 'folder', 34)}<small>${gagal ? 'Folder belum bisa dibaca' : 'Belum ada foto di folder'}</small>${g.link ? `<a class="sbtn" href="${esc(g.link)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">Buka asli di Drive</a>` : ''}</div>`;
+}
+const idDriveK = u => { u = String(u || ''); return (u.match(/\/folders\/([\w-]{20,})/) || u.match(/\/d\/([\w-]{20,})/) || u.match(/[?&]id=([\w-]{20,})/) || [])[1] || ''; };
+// 5.45: kartu video menampilkan gambar kecil dari Drive + tanda putar; tidak terbaca → ikon seperti biasa
+function sampulVidRv(x) {
+  const id = jlRv(x) === 'video' && x.akses !== false ? idDriveK(x.link) : '';
+  if (!id) return ikonRv(x);
+  return `<div class="rvik">${ic('video', 30)}<small>Video</small></div><img class="rvsv" loading="lazy" alt="" referrerpolicy="no-referrer" src="${thumb(id, 400)}" onerror="if(!this.dataset.k){this.dataset.k=1;this.src=srcRv('${id}',400,0)}else{this.nextElementSibling.remove();this.remove()}"><span class="rvplay" aria-hidden="true">▶</span>`;
+}
+// 5.45: video tampil tegak langsung di lembar keputusan (pemutar Drive di dalam app), dengan tombol pindah ke video sebelum/sesudahnya
+function pemutarRv(g, k, j, grup) {
+  const vid = grup.map((x, i) => x.vid ? i : -1).filter(i => i >= 0), p = vid.indexOf(j), f = (k.foto || []).find(x => x.v) || { id: k.id };
+  const pindah = (i, teks, label) => `<button type="button" class="sbtn" aria-label="${label}" ${i === undefined ? 'disabled' : `onclick="bukaKelompokRv('${esc(g.id)}',${i})"`}>${teks}</button>`;
+  return `<div class="rvtgk"><iframe src="https:\/\/drive.google.com/file/d/${encodeURIComponent(f.id)}/preview" title="${esc(k.nama)}" allow="autoplay; fullscreen" allowfullscreen></iframe></div>` +
+    (vid.length > 1 ? `<div class="rvpindah">${pindah(vid[p - 1], '‹ Sebelumnya', 'Video sebelumnya')}<span>${p + 1} dari ${vid.length}</span>${pindah(vid[p + 1], 'Berikutnya ›', 'Video berikutnya')}</div>` : '');
 }
 function kartuSeriRv(g) {
   const L = rvList(), i0 = L.findIndex(x => x.id === (g.induk || g.warna[0])), x0 = L[i0] || {}, st = ST_RV[g.status] || ST_RV.Menunggu, n = g.nFolder || g.warna.length || 1;
   const buka = g.v2 ? `bukaSeriRv('${esc(g.id)}')` : `bukaReview(${i0})`;
   const gbr = g.induk ? (g.sampul ? `<img data-rv="${esc(g.sampul)}" data-i="${i0}" alt="" referrerpolicy="no-referrer">` : ikonFolderRv(g))
-    : (g.v2 ? !!g.sampul && !x0._gagal : satuGbr(x0)) ? `<img data-rv="${esc(g.v2 ? g.sampul : x0.fotoId)}" data-i="${i0}" alt="" referrerpolicy="no-referrer">` : ikonRv(x0);
+    : (g.v2 ? !!g.sampul && !x0._gagal : satuGbr(x0)) ? `<img data-rv="${esc(g.v2 ? g.sampul : x0.fotoId)}" data-i="${i0}" alt="" referrerpolicy="no-referrer">` : sampulVidRv(x0);
   const ringkas = [g.cnt.Disetujui && g.cnt.Disetujui + ' setuju', g.cnt.Revisi && g.cnt.Revisi + ' revisi', g.cnt.Menunggu && g.cnt.Menunggu + ' menunggu'].filter(Boolean).join(' · ');
   return `<div class="prk" data-seri="${esc(g.id)}" role="button" tabindex="0" onclick="${buka}" onkeydown="if(event.key==='Enter')${buka}"><div class="pim" style="position:relative">${gbr}${g.v2 && n > 1 ? `<span class="rvnf">${n} folder</span>` : ''}</div>
     <div class="pt"><b>${esc(g.nama)}</b><small><span class="chip ${st[1]}">${st[0]} ${esc(g.status)}</span>${g.v2 ? '' : ` <span class="chip">${(JL_RV[jlRv(x0)] || JL_RV.lainnya)[1]}</span>`}${!g.v2 && x0.revisi ? ` <span class="chip">rev ${x0.revisi}</span>` : ''}</small>
@@ -1528,7 +1557,7 @@ function muatFolderRv(fid, segar) {
     e => { F.muat = false; F.err = '⚠️ Gagal membaca: ' + ((e && e.message) || 'koneksi terputus'); ulang(); });
 }
 // status kelompok = baris kelompoknya kalau sudah ada (dibuat saat ada keputusan), kalau tidak = status induk
-function stKelompokRv(g, k, n) { const L = rvList(), induk = L.find(x => x.id === g.induk) || {}, a = n > 1 ? L.find(x => x.seri === g.induk && x.id !== g.induk && x.folderId === k.id) : null, x = a || induk; return { x: x, st: x.status || 'Menunggu' }; }
+function stKelompokRv(g, k, n) { const L = rvList(), induk = L.find(x => x.id === g.induk) || {}, a = n > 1 ? L.find(x => x.seri === g.induk && x.id !== g.induk && (x.folderId || x.fotoId) === k.id) : null, x = a || induk; return { x: x, st: x.status || 'Menunggu' }; }
 function vFolderRv(g) {
   const fid = g.folderId; let F = FRV[fid]; if (!F || (!F.d && !F.muat && !F.err)) { muatFolderRv(fid); F = FRV[fid]; }
   const d = F.d, grup = d ? d.grup || [] : [], n = grup.length, i0 = rvList().findIndex(x => x.id === g.induk), qf = `'${esc(fid)}'`;
@@ -1542,9 +1571,9 @@ function vFolderRv(g) {
   if (!n) return h + `<div class="card"><div class="rvik" style="height:auto;padding:18px 8px">${ic('folder', 34)}<small>Tidak ada foto sampai 3 tingkat folder. ${g.link ? `<a href="${esc(g.link)}" target="_blank" rel="noopener">Buka asli di Drive</a>` : ''}</small></div></div>` + lembar;
   const S = grup.map(k => stKelompokRv(g, k, n)), c = { Disetujui: 0, Revisi: 0, Menunggu: 0 }; S.forEach(s => { c[c[s.st] !== undefined ? s.st : 'Menunggu']++; });
   h += `<div class="acts"><span class="chip ok">${c.Disetujui} disetujui</span><span class="chip no">${c.Revisi} revisi</span><span class="chip wr">${c.Menunggu} menunggu</span></div>`;
-  h += `<div class="prg">${grup.map((k, j) => { const s = ST_RV[S[j].st] || ST_RV.Menunggu, f0 = (k.foto || [])[0], hx = hexRv(k.nama), on = `bukaKelompokRv('${esc(g.id)}',${j})`;
-    return `<div class="prk" role="button" tabindex="0" onclick="${on}" onkeydown="if(event.key==='Enter')${on}"><div class="pim" style="position:relative">${f0 ? imgRv(f0.id, 400) : ic('folder', 34)}${hx ? `<span class="rvdot kecil rvdotp" style="background:${hx}"></span>` : ''}</div>
-      <div class="pt"><b>${esc(k.nama)}</b><small>${(k.foto || []).length} foto${k.sub ? ' · ' + esc(k.sub) : ''}</small><small><span class="chip ${s[1]}">${s[0]} ${esc(S[j].st)}</span>${S[j].x.revisi ? ` <span class="chip">rev ${S[j].x.revisi}</span>` : ''}</small></div></div>`; }).join('')}</div>`;
+  h += `<div class="prg${grup.some(k => k.vid) ? ' tegak' : ''}">${grup.map((k, j) => { const s = ST_RV[S[j].st] || ST_RV.Menunggu, f0 = (k.foto || [])[0], hx = hexRv(k.nama), on = `bukaKelompokRv('${esc(g.id)}',${j})`;
+    return `<div class="prk" role="button" tabindex="0" onclick="${on}" onkeydown="if(event.key==='Enter')${on}"><div class="pim" style="position:relative">${f0 ? imgRv(f0.id, 400) : ic('folder', 34)}${k.vid ? '<span class="rvplay" aria-hidden="true">▶</span>' : ''}${hx ? `<span class="rvdot kecil rvdotp" style="background:${hx}"></span>` : ''}</div>
+      <div class="pt"><b>${esc(k.nama)}</b><small>${k.vid ? '🎬 Video' : (k.foto || []).length + ' foto'}${k.sub ? ' · ' + esc(k.sub) : ''}</small><small><span class="chip ${s[1]}">${s[0]} ${esc(S[j].st)}</span>${S[j].x.revisi ? ` <span class="chip">rev ${S[j].x.revisi}</span>` : ''}</small></div></div>`; }).join('')}</div>`;
   if (d.terpotong) h += `<div class="mswarn" style="margin-top:10px">⚠️ Folder terlalu besar: hanya sebagian foto yang terbaca. Sebaiknya pecah jadi beberapa seri.</div>`;
   if (c.Disetujui === n) h += `<div class="info">✅ Semua folder ${esc(g.nama)} sudah disetujui. Folder seri dipindah ke ThinKerBelle · Foto Final.</div>`;
   return h;
@@ -1555,13 +1584,13 @@ function bukaKelompokRv(gid, j) {
   GLS[sk] = { foto: k.foto || [], judul: k.nama, sub: g.nama + (g.jenis ? ' · ' + g.jenis : ''), induk: g.induk, folderId: k.id, gid: gid, j: j, pengunggah: x.oleh || g.oleh };
   bukaKelompokRv.a = [gid, j];
   buka(`<h2>${esc(g.nama)}${n > 1 ? ' · ' + esc(k.nama) : ''}</h2><div class="acts" style="margin-top:0"><span class="chip ${st[1]}">${st[0]} ${esc(S.st)}</span>${g.jenis ? `<span class="chip">${esc(g.jenis)}</span>` : ''}${x.revisi ? `<span class="chip">revisi ke-${x.revisi}</span>` : ''}</div>
-    ${gridFotoF(k.foto, i => `bukaGaleriRv('${esc(sk)}',${i})`)}
-    <div class="rvlk"><a class="sbtn" href="https:\/\/drive.google.com/drive/folders/${esc(k.id)}" target="_blank" rel="noopener">${ic('link', 14)} Buka asli di Drive</a></div>
+    ${k.vid ? pemutarRv(g, k, j, d.grup) : gridFotoF(k.foto, i => `bukaGaleriRv('${esc(sk)}',${i})`)}
+    <div class="rvlk"><a class="sbtn" href="https:\/\/drive.google.com/${k.vid ? 'file/d' : 'drive/folders'}/${esc(k.id)}${k.vid ? '/view' : ''}" target="_blank" rel="noopener">${ic('link', 14)} Buka asli di Drive</a></div>
     <div class="card"><small style="display:block">📤 ${esc(x.oleh || g.oleh)} · ${esc(x.waktu || g.waktu)}</small>${x.reviewer && S.st !== 'Menunggu' ? `<small style="display:block">${S.st === 'Disetujui' ? '✅' : '✏️'} ${esc(x.reviewer === 'Syifa' ? 'Umi Syifa' : x.reviewer)} · ${esc(x.waktuReview)}</small>` : ''}
       ${x.pesan ? `<div class="info">💬 Catatan pengaju: ${esc(x.pesan)}</div>` : ''}${x.catatan && S.st !== 'Menunggu' ? `<div class="info">✏️ ${esc(x.catatan)}</div>` : ''}${x.riwayat ? riwayatPutaranRv(x.riwayat) : ''}</div>
-    ${S.st === 'Revisi' ? `<div class="info">✏️ Untuk revisi: ganti atau tambah foto di folder Drive ini, lalu ketuk <b>Perbarui revisi</b>. Catatan putaran ini pindah ke Riwayat.</div>${!x.arsip && !LIHAT && ((x.oleh || g.oleh) === D.nama || D.leaderRv) ? `<button class="big" onclick="perbaruiRevisiRv('${esc(gid)}',${j})">📤 Perbarui revisi</button>` : ''}` : ''}
+    ${S.st === 'Revisi' ? `<div class="info">✏️ Untuk revisi: ${k.vid ? 'unggah versi baru file video ini di Drive (Kelola versi)' : 'ganti atau tambah foto di folder Drive ini'}, lalu ketuk <b>Perbarui revisi</b>. Catatan putaran ini pindah ke Riwayat.</div>${!x.arsip && !LIHAT && ((x.oleh || g.oleh) === D.nama || D.leaderRv) ? `<button class="big" onclick="perbaruiRevisiRv('${esc(gid)}',${j})">📤 Perbarui revisi</button>` : ''}` : ''}
     ${!x.arsip && D.bolehSetujuV2 && S.st === 'Disetujui' ? `<div class="info">✅ Disetujui${x.reviewer ? ' oleh ' + esc(x.reviewer) : ''}.</div><button class="big alt" onclick="keputusanRv('${esc(gid)}',${j},'batal')">↩️ Batalkan persetujuan</button>` : ''}
-    ${!x.arsip && D.bolehSetujuV2 && S.st !== 'Disetujui' ? `<button class="big" onclick="keputusanRv('${esc(gid)}',${j},'setuju')">✅ Setujui folder ini</button><div class="fm"><textarea id="rvc" style="min-height:70px" placeholder="Catatan revisi (boleh kosong kalau sudah ada tanda atau komentar di foto)" oninput="drafRv('${esc(kunci)}',this.value)">${esc(RVC[kunci] || '')}</textarea></div><button class="big alt" onclick="keputusanRv('${esc(gid)}',${j},'revisi')">✏️ Minta revisi</button>` : ''}`);
+    ${!x.arsip && D.bolehSetujuV2 && S.st !== 'Disetujui' ? `<button class="big" onclick="keputusanRv('${esc(gid)}',${j},'setuju')">✅ Setujui ${k.vid ? 'video ini' : 'folder ini'}</button><div class="fm"><textarea id="rvc" style="min-height:70px" placeholder="Catatan revisi (boleh kosong kalau sudah ada tanda atau komentar di foto)" oninput="drafRv('${esc(kunci)}',this.value)">${esc(RVC[kunci] || '')}</textarea></div><button class="big alt" onclick="keputusanRv('${esc(gid)}',${j},'revisi')">✏️ Minta revisi</button>` : ''}`);
 }
 // keputusan per folder (lembar & galeri) · 'setuju' yang melengkapi seri butuh konfirmasi kedua (server: perluYakin)
 function keputusanRv(gid, j, kep, yakin, ditanya) {
@@ -1827,7 +1856,7 @@ function vReview() {
   if (!a.length) return h + kosong('s13', RVF === 'Arsip' ? 'Arsip masih kosong.' : RVF === 'Revisi' ? 'Tidak ada revisi 🎉' : RVF === 'Menunggu' ? 'Tidak ada foto yang menunggu.' : 'Belum ada foto.');
   setTimeout(pasangGbrRv, 0);
   return h + `<div class="prg">${a.map(x => { const st = ST_RV[x.status] || ST_RV.Menunggu, J = JL_RV[jlRv(x)];
-    return `<div class="prk" role="button" tabindex="0" onclick="bukaReview(${x.i})" onkeydown="if(event.key==='Enter')bukaReview(${x.i})"><div class="pim">${satuGbr(x) ? `<img data-rv="${esc(x.fotoId)}" data-i="${x.i}" alt="" referrerpolicy="no-referrer">` : ikonRv(x)}</div><div class="pt"><b>${esc(x.produk || 'Foto')}${x.warna ? ' · ' + esc(x.warna) : ''}</b>
+    return `<div class="prk" role="button" tabindex="0" onclick="bukaReview(${x.i})" onkeydown="if(event.key==='Enter')bukaReview(${x.i})"><div class="pim">${satuGbr(x) ? `<img data-rv="${esc(x.fotoId)}" data-i="${x.i}" alt="" referrerpolicy="no-referrer">` : sampulVidRv(x)}</div><div class="pt"><b>${esc(x.produk || 'Foto')}${x.warna ? ' · ' + esc(x.warna) : ''}</b>
       <small><span class="chip ${st[1]}">${st[0]} ${esc(x.status)}</span> <span class="chip">${J[1]}</span>${x.revisi ? ` <span class="chip">rev ${x.revisi}</span>` : ''}</small><small>${esc([x.jenis, x.oleh].filter(Boolean).join(' · '))}</small>${x.status === 'Revisi' && x.catatan && !x.arsip ? `<small class="uc" style="color:var(--ink)">"${esc(x.catatan.slice(0, 80))}"</small>` : ''}${x.arsip ? `<small>📦 ${x.arsip.otomatis ? 'otomatis' : esc([x.arsip.oleh, x.arsip.pada].filter(Boolean).join(' · '))}</small>` : ''}
       ${x.bolehArsip && (!x.arsip || x.arsip.manual) ? `<div class="rvak"><button class="sbtn" onclick="event.stopPropagation();${x.arsip ? 'pulihkanRv' : 'arsipRv'}(${x.i})">${x.arsip ? 'Pulihkan' : 'Arsipkan'}</button></div>` : ''}</div></div>`; }).join('')}</div>`;
 }
@@ -1848,8 +1877,9 @@ function rvAdaDraf() { const t = $('rvc'); return !!((t && t.value.trim() && $('
 function bukaReview(i) {
   const x = rvList()[i]; if (!x) return; const st = ST_RV[x.status] || ST_RV.Menunggu, J = JL_RV[jlRv(x)], bolehUp = !x.seri && !x.arsip && x.status === 'Revisi' && (x.oleh === D.nama || D.nama === 'Firda' || D.pimpinan);
   bukaReview.i = i;
+  const vid = !x.seri && jlRv(x) === 'video' && x.akses !== false ? idDriveK(x.link) : '';
   buka(`<h2>${esc(x.produk || 'Foto')}${x.warna ? ' · ' + esc(x.warna) : ''}</h2><div class="acts" style="margin-top:0"><span class="chip ${st[1]}">${st[0]} ${esc(x.status)}</span><span class="chip">${J[1]}</span>${x.jenis ? `<span class="chip">${esc(x.jenis)}</span>` : ''}${x.revisi ? `<span class="chip">revisi ke-${x.revisi}</span>` : ''}</div>
-    ${x.seri ? gridFotoRv(x) : satuGbr(x) ? `<button class="rvdet" id="rvdb" onclick="bukaPenampil(${i})" aria-label="Lihat foto layar penuh"><img id="rvdi" alt="Foto ${esc(x.produk)}" referrerpolicy="no-referrer"></button>` : `<div class="rvdet" style="cursor:default">${ikonRv(x)}</div>`}
+    ${x.seri ? gridFotoRv(x) : satuGbr(x) ? `<button class="rvdet" id="rvdb" onclick="bukaPenampil(${i})" aria-label="Lihat foto layar penuh"><img id="rvdi" alt="Foto ${esc(x.produk)}" referrerpolicy="no-referrer"></button>` : vid ? `<div class="rvtgk"><iframe src="https:\/\/drive.google.com/file/d/${encodeURIComponent(vid)}/preview" title="${esc(x.produk || 'Video')}" allow="autoplay; fullscreen" allowfullscreen></iframe></div>` : `<div class="rvdet" style="cursor:default">${ikonRv(x)}</div>`}
     <div class="rvlk">${satuGbr(x) ? `<button class="sbtn" onclick="bukaPenampil(${i})">${ic('search', 14)} Perbesar</button>` : ''}${x.link ? `<a class="sbtn" href="${esc(x.link)}" target="_blank" rel="noopener">${ic('link', 14)} Buka asli di Drive</a>` : ''}</div>
     <div class="card">${x.ps ? `<small style="display:block">📸 ${esc(x.ps)}</small>` : ''}<small style="display:block">📤 ${esc(x.oleh)} · ${esc(x.waktu)}</small>
       ${x.reviewer ? `<small style="display:block">${x.status === 'Disetujui' ? '✅' : '✏️'} ${esc(x.reviewer === 'Syifa' ? 'Umi Syifa' : x.reviewer)} · ${esc(x.waktuReview)}</small>` : ''}
@@ -1923,6 +1953,7 @@ window.RVB_buka = async function () {
   const c = bacaLokal('rvSaya1');   // dari HP hanya nama & bolehReview; hak V2 menunggu jawaban segar (cadangan = v2pakai)
   D = Object.assign({}, D0_RVB, c && c.nama === iz.nama && c.d ? { nama: c.d.nama || iz.nama, bolehReview: !!c.d.bolehReview } : { nama: iz.nama }, { pimpinan: false, review: {} });
   if (RV && RV._nama !== D.nama) RV = null;   // ganti akun → jangan pakai daftar akun lain
+  if (!RV) { const k = bacaRv_(); if (k) { RV = k.d; RV._dariCache = k.t; muatReview(); } }   // daftar tersimpan tampil dulu, dengan susunan yang benar
   render();
   s.tbPakai('reviewSaya', {}).then(j => { if (!j || !j.ok || !j.data || !j.data.nama) return;
     Object.assign(D, j.data, { pimpinan: false, review: {} }); simpanLokal('rvSaya1', { nama: iz.nama, d: j.data }); }, () => {})
