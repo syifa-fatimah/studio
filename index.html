@@ -3,7 +3,7 @@
 <head>
 <base target="_top">
 <meta charset="utf-8">
-<meta name="syifa-tampilan" content="2026.12.29-6">
+<meta name="syifa-tampilan" content="2026.12.29-7">
 <meta name="syifa-app" content="2026.10.20-20">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Syifa Studio</title>
@@ -3987,21 +3987,34 @@ function salinTautan_(u, selesai) {
     var gagal = r.status && r.status.gagal ? '<p class="mu" style="margin:6px 0 0;font-size:12.5px">Pengambilan terakhir (' + esc(syJam(r.status.waktu)) + ') belum berhasil, dicoba lagi otomatis.</p>' : '';
     if (!r.ada) return '<p class="empty">' + esc(r.pesan || 'Data SIARA belum tersedia') + '</p>' + gagal;
     var D = r.data || {}, P = D.periode || {}, J = D.penjualan || {}, n = function (x) { return x == null ? '–' : num(x); }, row = function (a, b, c) { return '<div class="kt-l"><span>' + a + '</span><span>' + b + (c ? '<small>' + esc(c) + '</small>' : '') + '</span></div>'; };
-    var B = J.nilaiOrderBruto || {}, PM = J.pembayaranMasuk || {}, JN = J.jumlahNota || {}, JP = J.jumlahPcs || {}, JC = J.perJenisCustomer || {}, PO = D.po || {}, ST = D.stok || {};
+    var B = J.nilaiOrderBruto || {}, JN = J.jumlahNota || {}, JP = J.jumlahPcs || {}, JC = J.perJenisCustomer || {}, T = D.tab || null;
     var umur = Date.now() - Number(r.diambil || 0), basi = umur > 2 * 3600e3 ? ' · diperbarui ' + Math.round(umur / 3600e3) + ' jam lalu' : '';
     var h = (r.contoh ? '<p style="margin:0 0 6px"><span class="chip">DATA CONTOH</span></p>' : '') +
       '<p class="mu" style="margin:0 0 4px;font-size:13px">' + esc(syTgl(P.ini && P.ini.dari).replace(/ .*/, '') + '–' + syTgl(P.ini && P.ini.sampai)) + (P.lalu && P.lalu.sampai ? ' · dibanding ' + esc(syTgl(P.lalu.dari).replace(/ .*/, '') + '–' + syTgl(P.lalu.sampai)) : '') + '</p>';
     var ring = function (x) { if (x == null) return '–'; var a = Math.abs(x); return a >= 1e9 ? 'Rp ' + (x / 1e9).toFixed(1).replace('.', ',') + ' M' : a >= 1e6 ? 'Rp ' + Math.round(x / 1e6) + ' jt' : 'Rp ' + num(x); };
     var besar = function (l, v, c, lebar) { return '<div class="sy-k' + (lebar ? ' lebar' : '') + '"><small>' + l + '</small><b>' + v + '</b>' + (c ? '<em class="' + (c.indexOf('▼') === 0 ? 'turun' : c.indexOf('▲') === 0 ? 'naik' : '') + '">' + esc(c) + '</em>' : '') + '</div>'; };
-    h += '<div class="sy-grid">' + besar('Pembayaran masuk', ring(PM.ini), syBeda(PM.ini, PM.lalu), true) + besar('Nilai order', ring(B.ini), syBeda(B.ini, B.lalu)) + besar('PO belum lunas', n(PO.belumLunas), PO.sebagian != null ? 'sebagian ' + n(PO.sebagian) : '') + '</div><details class="sy-rinci"><summary>Lihat rincian</summary>';
-    h += row('Pembayaran masuk', syRp(PM.ini), syBeda(PM.ini, PM.lalu));
-    h += row('Nilai order (bruto)<small>Retail ' + esc(syRp(B.retail)) + ' · PO ' + esc(syRp(B.po)) + '</small>', syRp(B.ini), syBeda(B.ini, B.lalu));
-    h += row('Nota · pcs', n(JN.ini) + ' · ' + n(JP.ini), syBeda(JN.ini, JN.lalu) ? 'nota ' + syBeda(JN.ini, JN.lalu) : '');
-    if (JC.retail != null || JC.branch != null) h += row('Customer', 'Retail ' + esc(syRp(JC.retail)) + '<small>Branch ' + esc(syRp(JC.branch)) + '</small>', '');
-    if ((J.perCabang || []).length) h += '<div class="kt-sec">Per cabang</div>' + J.perCabang.map(function (c) { return row(esc(c.cabang), syRp(c.nilaiOrderBruto), ''); }).join('');
-    h += '<div class="kt-sec">PO &amp; stok</div>' + row('PO belum lunas', n(PO.belumLunas), PO.sebagian != null ? 'sebagian ' + n(PO.sebagian) : '') + row('Stok', n(ST.totalPcs) + ' pcs', ST.ukuranKosong != null ? n(ST.ukuranKosong) + ' ukuran kosong' : '');
+    var lipat = function (judul, isi) { return '<details class="sy-rinci"><summary>' + judul + '</summary>' + (isi || '<p class="mu" style="font-size:13px">Belum ada data.</p>') + '</details>'; };
+    var bln = function (s) { var p = String(s || '').split('-'); return p.length === 2 ? BULAN_SHORT[Number(p[1]) - 1] + ' ' + p[0] : ''; };
+    h += '<div class="sy-grid">' + besar('Nilai order (bruto)', ring(B.ini), syBeda(B.ini, B.lalu), true) + besar('Nota', n(JN.ini), syBeda(JN.ini, JN.lalu)) + besar('Pcs', n(JP.ini), syBeda(JP.ini, JP.lalu)) + '</div>';
+    h += lipat('Penjualan', row('Retail', syRp(B.retail), '') + row('PO', syRp(B.po), '') + (JC.branch != null ? row('Pembeli Branch', syRp(JC.branch), '') : '') +
+      ((J.perCabang || []).length ? '<div class="kt-sec">Per cabang</div>' + J.perCabang.map(function (c) { return row(esc(c.cabang), syRp(c.nilaiOrderBruto), ''); }).join('') : '') +
+      ((D.bulanan || []).length ? '<div class="kt-sec">Per bulan</div>' + D.bulanan.map(function (x) { return row(esc(bln(x.bulan)), syRp(x.nilai), ''); }).join('') : ''));
+    if (T) {
+      h += lipat('Launching bulan ini (' + (T.launching || []).length + ')', (T.launching || []).map(function (x) {
+        return row(esc(x.seri) + '<small>buka ' + esc(syTgl(x.buka)) + (x.tutup ? ' · tutup ' + esc(syTgl(x.tutup)) : '') + '</small>', n(x.pcs) + ' pcs', n(x.order) + ' PO'); }).join(''));
+      var M = (T.mitra && T.mitra.daftar) || [], pilih = function (s) { return M.filter(function (x) { return x.status === s; }); };
+      var baris = function (a) { return a.map(function (x) { return row(esc(x.nama) + '<small>rata-rata ' + esc(ring(x.rataRata)) + (x.poBaruPcs ? ' · PO baru ' + esc(n(x.poBaruPcs)) + ' pcs' : '') + '</small>', ring(x.nilai), ''); }).join(''); };
+      h += lipat('Mitra: barang keluar (' + M.length + ')', ['push', 'pantau', 'aman'].map(function (s) { var a = pilih(s); return a.length ? '<div class="kt-sec">' + { push: 'Push', pantau: 'Pantau', aman: 'Aman' }[s] + ' · ' + a.length + '</div>' + baris(a) : ''; }).join(''));
+      var S2 = T.stok || {}, rs = function (x) { return row(esc(x.seri), n(x.stok) + ' pcs', 'terjual ' + n(x.terjual30) + ' / 30 hari'); };
+      h += lipat('Stok', row('Total stok', n(S2.totalPcs) + ' pcs', '') + row('Seri tidak laku 30 hari', n(S2.seriDiam) + ' dari ' + n(S2.seriAdaStok), '') + (S2.barisNegatif ? row('Data stok negatif', n(S2.barisNegatif) + ' baris', 'tidak dihitung') : '') +
+        ((S2.menumpuk || []).length ? '<div class="kt-sec">Menumpuk</div>' + S2.menumpuk.map(rs).join('') : '') + ((S2.menipis || []).length ? '<div class="kt-sec">Menipis</div>' + S2.menipis.map(rs).join('') : ''));
+      var Q = T.poTunggu || {};
+      h += lipat('PO belum selesai dikirim (' + n(Q.jumlah) + ')', row('Median menunggu', n(Q.medianHari) + ' hari', '') + row('Sisa', n(Q.sisaPcs) + ' pcs', 'dihitung sejak Agustus') +
+        ((Q.tertua || []).length ? '<div class="kt-sec">Paling lama</div>' + Q.tertua.map(function (x) { return row(esc(x.nomor) + '<small>' + esc(x.pemesan) + '</small>', n(x.lamaHari) + ' hari', n(x.sisaPcs) + ' pcs'); }).join('') : '') +
+        ((Q.segeraTutup || []).length ? '<div class="kt-sec">Segera tutup</div>' + Q.segeraTutup.map(function (x) { return row(esc(x.seri), syTgl(x.tutup), ''); }).join('') : ''));
+    }
     var S = D.sumberData || {};
-    h += '</details><p class="mu" style="margin:10px 0 0;font-size:12.5px">' + (r.dataSejak ? 'Data sejak ' + esc(r.dataSejak) : 'Periode data belum dipastikan') + ' · ' + 'Sumber: SIARA' + (D.waktuHitung ? ' · dihitung ' + esc(D.waktuHitung.slice(11, 16).replace(':', '.')) : '') + esc(basi) + (S.catatan ? '. ' + esc(S.catatan) : '') + '</p>' + gagal;
+    h += '<p class="mu" style="margin:10px 0 0;font-size:12.5px">Hanya yang tercatat di SIARA, bisa belum lengkap. ' + (r.dataSejak ? 'Data sejak ' + esc(r.dataSejak) + ' · ' : '') + (D.waktuHitung ? 'dihitung ' + esc(D.waktuHitung.slice(11, 16).replace(':', '.')) : '') + esc(basi) + (S.catatan ? '. ' + esc(S.catatan) : '') + '</p>';
     return h;
   }
   function siaraMuat(kartu, paksa) {
@@ -6101,8 +6114,12 @@ function salinTautan_(u, selesai) {
       listIdeas: function (t) { auth(t); return ideas; },
       getSiara: function (t) { auth(t, true); var y = T.slice(0, 4), m = T.slice(5, 7), lm = ('0' + ((+m + 10) % 12 + 1)).slice(-2), ly = m === '01' ? String(+y - 1) : y;   // fitur siara: data contoh mode demo
         return { versi: '0.1', aktif: true, ada: true, contoh: true, diambil: Date.now() - 600000, data: { versi: '1', waktuHitung: T + 'T10:15:00+07:00', periode: { ini: { dari: y + '-' + m + '-01', sampai: T }, lalu: { dari: ly + '-' + lm + '-01', sampai: ly + '-' + lm + '-' + T.slice(8) } }, sumberData: { catatan: 'DATA CONTOH, bukan angka SIARA' },
-          penjualan: { pembayaranMasuk: { ini: 123400000, lalu: 114250000 }, nilaiOrderBruto: { ini: 140200000, lalu: 151900000, retail: 98100000, po: 42100000 }, jumlahNota: { ini: 412, lalu: 398 }, jumlahPcs: { ini: 1380, lalu: 1422 }, perCabang: [{ cabang: 'Pusat', nilaiOrderBruto: 88500000 }, { cabang: 'Toko Kudus', nilaiOrderBruto: 31200000 }, { cabang: 'Branch', nilaiOrderBruto: 20500000 }], perJenisCustomer: { retail: 119700000, branch: 20500000 } },
-          po: { belumLunas: 23, sebagian: 11 }, stok: { totalPcs: 8240, ukuranKosong: 37 } } }; },
+          penjualan: { nilaiOrderBruto: { ini: 140200000, lalu: 151900000, retail: 98100000, po: 42100000 }, jumlahNota: { ini: 412, lalu: 398 }, jumlahPcs: { ini: 1380, lalu: 1422 }, perCabang: [{ cabang: 'Pusat', nilaiOrderBruto: 88500000 }], perJenisCustomer: { retail: 119700000, branch: 20500000 } },
+          stok: {}, bulanan: [{ bulan: '2026-09', nilai: 120000000 }, { bulan: '2026-10', nilai: 133000000 }],
+          tab: { launching: [{ seri: 'Seri Contoh', buka: y + '-' + m + '-04', tutup: y + '-' + m + '-06', pcs: 320, order: 41 }],
+            mitra: { daftar: [{ nama: 'Mitra Contoh A', nilai: 2000000, rataRata: 9000000, poBaruPcs: 12, status: 'push' }, { nama: 'Mitra Contoh B', nilai: 8000000, rataRata: 9000000, status: 'pantau' }, { nama: 'Mitra Contoh C', nilai: 12000000, rataRata: 9000000, status: 'aman' }] },
+            stok: { totalPcs: 8240, seriAdaStok: 120, seriDiam: 40, barisNegatif: 3, menumpuk: [{ seri: 'Seri Lama Contoh', stok: 900, terjual30: 4 }], menipis: [{ seri: 'Seri Laris Contoh', stok: 80, terjual30: 160 }] },
+            poTunggu: { jumlah: 57, medianHari: 34, sisaPcs: 640, tertua: [{ nomor: 'PO-CONTOH-01', pemesan: 'Mitra Contoh A', lamaHari: 92, sisaPcs: 14 }], segeraTutup: [{ seri: 'Seri Contoh', tutup: y + '-' + m + '-30' }] } } } }; },
       getKpiTim: function (t) { auth(t, true); var o = function (nama, s, w, ind, hd) { return { nama: nama, skor: s, warna: w, indikator: ind, hadir: hd || { izin: 0, sakit: 0, cuti: 0 } }; },
         x = function (k, l, teks, s, tg) { return { kunci: k, label: l, teks: teks, capai: s, target: tg || 100, satuan: '%', skor: s }; },
         bln = function (lb, a, b) { return { bulan: '', label: lb, hariKerja: a, orang: [o('Nora', 100, 'hijau', [x('lapor', 'Laporan harian', '11 / 11 hari wajib', 100)], { izin: 0, sakit: 0, cuti: 5 }),
